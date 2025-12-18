@@ -7,8 +7,8 @@ def extract_features(img):
     
     img = cv2.resize(img, (128, 128))
 
-    #HOG features
-    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    #HOG features (HOG = Shape)
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) # We did so as HOG works on single-channel images
     hog_features = hog(
         gray,
         orientations=9,
