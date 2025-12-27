@@ -28,7 +28,7 @@ print("Press 'q' to quit, 'u' to see Unknown threshold info")
 print("-" * 60)
 
 frame_count = 0
-prediction_interval = 3  # Predict every 3 frames
+prediction_interval = 5  # Predict every 5 frames
 show_debug = False
 
 while True:
