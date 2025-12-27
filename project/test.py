@@ -1,6 +1,7 @@
 import cv2
 import numpy as np
 import joblib
+import pandas as pd  
 from pathlib import Path
 from tmpextraction import extract_features
 
@@ -11,10 +12,11 @@ typesLabelsDict = {
     3: 'plastic',
     4: 'metal',
     5: 'trash',
-    6: 'unknown'  
+    6: 'unknown'
 }
 
-def predict(dataFilePath, bestModelPath, scalerPath="scaler.pkl"):
+def predict(dataFilePath, bestModelPath, scalerPath="scaler.pkl",
+            output_excel="predictions.xlsx"):   
 
     distance_threshold = 50
     dataPath = Path(dataFilePath)
@@ -25,6 +27,8 @@ def predict(dataFilePath, bestModelPath, scalerPath="scaler.pkl"):
     scaler = joblib.load(scalerPath)
 
     X = []
+    image_names = []  
+
     img_paths = list(dataPath.glob("*.jpg"))
 
     for imgPath in img_paths:
@@ -32,6 +36,7 @@ def predict(dataFilePath, bestModelPath, scalerPath="scaler.pkl"):
         if img is not None:
             features = extract_features(img)
             X.append(features)
+            image_names.append(imgPath.name)  #  SAVE IMAGE NAME
 
     if not X:
         return []
@@ -56,13 +61,25 @@ def predict(dataFilePath, bestModelPath, scalerPath="scaler.pkl"):
         else:
             preds = model.predict(X)
 
+    # ===== SAVE TO EXCEL ===== 
+    predicted_labels = [typesLabelsDict[p] for p in preds]
+
+    df = pd.DataFrame({
+        "ImageName": image_names,
+        "predictedlabel": predicted_labels
+    })
+
+    df.to_excel(output_excel, index=False)
+    print(f"Predictions saved to {output_excel}")
+
     return preds.tolist()
 
 
+# ===== Example usage =====
+preds = predict(
+    dataFilePath="../hidden_dataset",
+    bestModelPath="svm_model.pkl",
+    output_excel="submission.xlsx"   
+)
 
-
-
-# Example usage
-# preds = predict("hidden_dataset", "svm_model.pkl") # 0 1 6 5 0 4
-preds = predict("hidden_dataset", "knn_model.pkl")   # 0 1 2 5 0 6
 print(preds)
